@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Radar — pre-token protocols ranked by implied value</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <div class="brand"><span class="mark" aria-hidden="true"></span><span class="brand-name">Token Radar</span></div>
+    <div class="top-meta" id="top-meta"><span>Snapshot loading…</span></div>
+  </div>
+</header>
+
+<main class="wrap" id="board">
+  <section class="lede">
+    <div>
+      <h1 id="headline">Pre-token protocols, ranked by what a launch would be worth</h1>
+      <p class="lede-sub" id="lede-sub">The watchlist is the floor: every protocol with at least $50M of TVL and no token on record. The early radar adds every other pre-token protocol that is not a wrapped, staked or bridged product. Implied value is a model, not a promise.</p>
+    </div>
+    <div class="facts" id="facts"></div>
+  </section>
+
+  <section class="controls" aria-label="Filter and sort the board">
+    <div class="field grow">
+      <label for="q">Search</label>
+      <input type="search" id="q" placeholder="Name, slug, category or chain" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="category">Category</label>
+      <select id="category"><option value="all">All categories</option></select>
+    </div>
+    <div class="field">
+      <label for="chain">Chain</label>
+      <select id="chain"><option value="all">All chains</option></select>
+    </div>
+    <div class="field check">
+      <label class="check-label"><input type="checkbox" id="watchlist-only"> Watchlist only</label>
+    </div>
+    <div class="field">
+      <label for="sort">Sort by</label>
+      <select id="sort">
+        <option value="implied">Implied value</option>
+        <option value="tvl">TVL</option>
+        <option value="growth">7-day growth</option>
+        <option value="age">Age with no token</option>
+        <option value="name">Name A–Z</option>
+      </select>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Token status">
+      <button type="button" id="tab-pre" role="tab" aria-selected="true">Pre-token board</button>
+      <button type="button" id="tab-live" role="tab" aria-selected="false">Already trading</button>
+    </div>
+    <span class="count" id="count"></span>
+  </section>
+
+  <section class="panel" id="board-panel">
+    <div class="table-wrap">
+      <table id="board-table">
+        <caption class="sub">Pre-token protocols, strongest implied value first. Select a row for its model breakdown and farm plan.</caption>
+        <thead>
+          <tr>
+            <th scope="col" data-sort="implied">Rank</th>
+            <th scope="col" data-sort="name">Protocol</th>
+            <th scope="col">Category</th>
+            <th scope="col">Chains</th>
+            <th scope="col" data-sort="tvl">TVL</th>
+            <th scope="col" data-sort="growth">7d</th>
+            <th scope="col" data-sort="age">Age</th>
+            <th scope="col" data-sort="implied">Implied value</th>
+            <th scope="col">List</th>
+          </tr>
+        </thead>
+        <tbody id="board-body"></tbody>
+      </table>
+    </div>
+    <div class="empty" id="empty" hidden>
+      <h2>No protocol matches that filter</h2>
+      <p>Clear the search or pick another category or chain to see the board again.</p>
+      <button class="button primary" type="button" id="clear-filters">Clear filters</button>
+    </div>
+  </section>
+
+  <section class="panel" id="live-panel" hidden>
+    <div class="table-wrap">
+      <table id="live-table">
+        <caption class="sub">Already trading: these protocols have a token, so their market cap is a fact, not a model. They are set aside from the pre-token ranking — and they are the peers that price it.</caption>
+        <thead>
+          <tr>
+            <th scope="col">Protocol</th>
+            <th scope="col">Category</th>
+            <th scope="col">Chains</th>
+            <th scope="col">TVL</th>
+            <th scope="col">7d</th>
+            <th scope="col">Market cap</th>
+            <th scope="col">Mcap / TVL</th>
+          </tr>
+        </thead>
+        <tbody id="live-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel model" id="model-panel">
+    <h2>How implied value is computed</h2>
+    <p class="sub">One function scores every row, from the snapshot's own figures. No protocol name is special-cased, and no row is hand-picked.</p>
+    <div class="formula" id="formula"></div>
+    <div class="model-grid">
+      <div>
+        <h3>What each factor means</h3>
+        <ul class="explain">
+          <li><b>Benchmark</b> — the category's median market-cap / TVL among live-token protocols in the same snapshot. A lending protocol is priced against live lending, a DEX against live DEXes.</li>
+          <li><b>Growth</b> — the protocol's seven-day TVL change, clamped to −60%…+120%, so a hot week lifts the value and a cold week cuts it, but neither dominates.</li>
+          <li><b>Maturity</b> — how long the protocol has run with no token, from its first listing date. Older with no token means more pent-up launch value.</li>
+          <li><b>Breadth</b> — live on more chains adds a little: each extra chain up to five is worth 2%.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Category benchmarks</h3>
+        <p class="sub">Median market-cap / TVL of live peers. Categories with fewer than 3 live peers use the global median.</p>
+        <div class="table-wrap small">
+          <table id="bench-table">
+            <thead><tr><th scope="col">Category</th><th scope="col">Multiple</th><th scope="col">Live peers</th></tr></thead>
+            <tbody id="bench-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <p class="sub" id="model-note"></p>
+  </section>
+
+  <footer class="foot">
+    <p>Source: DefiLlama protocol index, fetched once and frozen for this competition; every run reads the same bytes. “Records no token” means the snapshot carries no token for the protocol — it is not proof that none exists. Implied value is this entry's own claim about what a launch would be worth if the protocol's record stayed as it is; it does not predict whether or when a token is issued, and it is not investment advice. Farm plans are generic steps derived from each protocol's category, chains, TVL and age — check the protocol's own pages before you move funds, and never pay to claim an airdrop.</p>
+  </footer>
+</main>
+
+<dialog class="detail" id="detail" aria-labelledby="detail-title"></dialog>
+
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
