@@ -1,0 +1,6 @@
+.DS_Store
+kit/
+out/
+out-test/
+node_modules/
+*.tar.gz
